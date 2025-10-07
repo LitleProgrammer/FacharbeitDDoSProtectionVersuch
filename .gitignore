@@ -1,0 +1,4 @@
+/attack/node_modules
+/targetServer/node_modules
+*/venv
+venv
