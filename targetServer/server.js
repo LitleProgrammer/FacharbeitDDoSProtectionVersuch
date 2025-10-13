@@ -1,5 +1,3 @@
-// server.js (patched)
-// Adds accepted_conn_per_s, socket_error_per_s, active_sockets, finer logger
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
@@ -11,7 +9,6 @@ const PORT = 3000;
 const TRAFFIC_CSV = path.join(__dirname, 'output', 'traffic.csv');
 const ATTACKS_CSV = path.join(__dirname, 'output', 'attacks.csv');
 
-// CSV header (new columns)
 if (!fs.existsSync(TRAFFIC_CSV)) {
     fs.writeFileSync(TRAFFIC_CSV,
         'timestamp,requests_per_s,error_rate,avg_latency_ms,unique_src_ips,accepted_conn_per_s,socket_error_per_s,active_sockets\n');
@@ -20,20 +17,15 @@ if (!fs.existsSync(ATTACKS_CSV)) {
     fs.writeFileSync(ATTACKS_CSV, 'event,timestamp\n');
 }
 
-// Counters for 1s window (or smaller)
 let finishedReqCount = 0;
 let errCount = 0;
 let latSum = 0;
 let uniqueIps = new Set();
-
-// New counters
 let acceptedConnCount = 0;
 let socketErrorCount = 0;
 
-// Track active sockets set
 const activeSockets = new Set();
 
-// Middleware: measure latency per finished response
 app.use((req, res, next) => {
     const start = process.hrtime.bigint();
     const srcIp = req.ip || req.connection.remoteAddress || 'unknown';
@@ -48,19 +40,8 @@ app.use((req, res, next) => {
     next();
 });
 
-// Simple endpoint
 app.get('/ping', (req, res) => {
     res.send('pong');
-});
-
-// Optional heavy endpoint
-app.get('/heavy', (req, res) => {
-    const iterations = parseInt(req.query.work || '5000000', 10);
-    let acc = 0;
-    for (let i = 0; i < iterations; i++) {
-        acc += (i % 5 === 0) ? Math.sqrt(i + 1) : Math.log1p(i + 1);
-    }
-    res.send(`heavy done work=${iterations}`);
 });
 
 // Attack markers
@@ -124,5 +105,4 @@ setInterval(() => {
 // Start server
 server.listen(PORT, () => {
     console.log(`Server listening on http://localhost:${PORT}`);
-    console.log('Endpoints: GET /ping , GET /heavy?work=NUM , POST /attack/start , POST /attack/end');
 });

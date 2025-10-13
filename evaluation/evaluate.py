@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""
-evaluate_detectors.py
-Full evaluation + many plots (time series, IF scores, confusion matrices, PR/ROC,
-histogram of scores, cumulative detection curves, correlation heatmap, scatter).
-Automatically adapts to any sampling interval (e.g., 0.5s per row).
-"""
-
 import argparse, os
 import pandas as pd
 import numpy as np
